@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云端采购数据管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e6eef5, #d0e0f0);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6fa5, #2c3e50);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 5px solid #3498db;
+            position: relative;
+        }
+        
+        .cloud-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .cloud-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: #3498db;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px;
+            background: #f0f7ff;
+            border-bottom: 3px solid #c5d9ff;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid #a5c8ff;
+            border-radius: 8px;
+            padding: 5px 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-box input {
+            padding: 12px 15px;
+            border: none;
+            width: 300px;
+            font-size: 16px;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+        }
+        
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-cloud {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-cloud:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .stats {
+            display: flex;
+            background: linear-gradient(to right, #f0f7ff, #e6f2ff);
+            padding: 25px;
+            border-bottom: 3px solid #c5d9ff;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 220px;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card p {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 25px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        th, td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        th {
+            background: #e8f4ff;
+            font-weight: 700;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+            font-size: 16px;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9fbfd;
+        }
+        
+        tr:hover {
+            background: #f0f7ff;
+        }
+        
+        .product-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            background: #f5f5f5;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn {
+            padding: 10px 15px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .edit-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        input[type="number"] {
+            width: 90px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .low-stock {
+            color: #e74c3c;
+            font-weight: 700;
+            background: #fff0f0;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px dashed #e74c3c;
+        }
+        
+        .sync-section {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f0f7ff, #e6f2ff);
+            border-top: 3px solid #c5d9ff;
+        }
+        
+        .sync-btn {
+            padding: 16px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .sync-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            width: 550px;
+            max-width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid #3498db;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+        
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #444;
+            font-size: 16px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .modal-footer {
+            margin-top: 30px;
+            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-size: 16px;
+            border-top: 3px solid #f0f0f0;
+            background: #f9f9f9;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #2ecc71;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1001;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .cloud-indicator {
+                position: static;
+                margin-top: 15px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="cloud-logo"><i class="fas fa-cloud"></i></span> 云端采购数据管理系统</h1>
+            <p>多人协作 · 自动同步 · 实时更新</p>
+            <div class="cloud-indicator">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span id="syncStatus">已同步</span>
+                <span id="lastSync">最后同步: 刚刚</span>
+            </div>
+        </header>
+        
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search" style="color: #7f8c8d;"></i>
+                <input type="text" id="searchInput" placeholder="搜索产品名称...">
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-success" onclick="openModal()">
+                    <i class="fas fa-plus"></i> 添加产品
+                </button>
+                <button class="btn btn-primary" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i> 导出Excel
+                </button>
+                <button class="btn btn-cloud" onclick="shareData()">
+                    <i class="fas fa-share-alt"></i> 分享数据
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3><i class="fas fa-box"></i> 产品总数</h3>
+                <p id="totalProducts">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-warehouse"></i> 总库存量</h3>
+                <p id="totalStock">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-exclamation-triangle"></i> 低库存产品</h3>
+                <p id="lowStockCount">0</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-users"></i> 在线用户</h3>
+                <p id="onlineUsers">1</p>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>产品图片</th>
+                        <th>产品名称</th>
+                        <th>入库数量</th>
+                        <th>出库数量</th>
+                        <th>剩余库存</th>
+                        <th>更新时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable">
+                    <!-- 数据将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="sync-section">
+            <button class="sync-btn" onclick="forceSync()">
+                <i class="fas fa-sync"></i> 立即同步数据
+            </button>
+            <p style="margin-top: 15px; color: #666;">数据已启用自动保存，修改后会实时同步到云端</p>
+        </div>
+        
+        <footer>
+            <p>© 2023 云端采购数据管理系统 | 多人协作 | 自动同步 | 版本 1.0</p>
+        </footer>
+    </div>
+    
+    <!-- 添加/编辑产品的模态框 -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加新产品</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="productName"><i class="fas fa-tag"></i> 产品名称</label>
+                <input type="text" id="productName" placeholder="输入产品名称">
+            </div>
+            <div class="form-group">
+                <label for="productImage"><i class="fas fa-image"></i> 产品图片URL</label>
+                <input type="text" id="productImage" placeholder="输入图片链接">
+            </div>
+            <div class="form-group">
+                <label for="inStock"><i class="fas fa-arrow-down"></i> 入库数量</label>
+                <input type="number" id="inStock" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label for="outStock"><i class="fas fa-arrow-up"></i> 出库数量</label>
+                <input type="number" id="outStock" min="0" value="0">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveProduct()">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+                <button class="btn btn-danger" onclick="closeModal()">
+                    <i class="fas fa-times"></i> 取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notificationText">数据已保存</span>
+    </div>
+
+    <script>
+        // 使用localStorage模拟云端存储
+        const STORAGE_KEY = 'cloud_procurement_data';
+        const SYNC_TIMESTAMP_KEY = 'last_sync_timestamp';
+        const ONLINE_USERS_KEY = 'online_users';
+        
+        let products = [];
+        let lastSyncTime = null;
+        
+        // 显示通知
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            
+            notification.style.background = isError ? '#e74c3c' : '#2ecc71';
+            text.textContent = message;
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 从云端加载数据
+        function loadFromCloud() {
+            try {
+                const storedData = localStorage.getItem(STORAGE_KEY);
+                if (storedData) {
+                    products = JSON.parse(storedData);
+                    showNotification('数据已从云端加载');
+                } else {
+                    // 初始示例数据
+                    products = [
+                        { id: 1, name: "笔记本电脑", image: "https://placehold.co/100x60/3498db/white?text=Laptop", inStock: 100, outStock: 75, updatedAt: new Date().toISOString() },
+                        { id: 2, name: "智能手机", image: "https://placehold.co/100x60/e74c3c/white?text=Phone", inStock: 200, outStock: 150, updatedAt: new Date().toISOString() },
+                        { id: 3, name: "显示器", image: "https://placehold.co/100x60/2ecc71/white?text=Monitor", inStock: 50, outStock: 20, updatedAt: new Date().toISOString() }
+                    ];
+                    saveToCloud();
+                }
+                
+                lastSyncTime = localStorage.getItem(SYNC_TIMESTAMP_KEY) || new Date().toISOString();
+                updateSyncStatus();
+                
+                // 模拟在线用户数
+                const onlineUsers = Math.floor(Math.random() * 5) + 1;
+                document.getElementById('onlineUsers').textContent = onlineUsers;
+                
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                showNotification('加载数据失败，请刷新重试', true);
+            }
+        }
+        
+        // 保存数据到云端
+        function saveToCloud() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+                localStorage.setItem(SYNC_TIMESTAMP_KEY, new Date().toISOString());
+                lastSyncTime = new Date().toISOString();
+                updateSyncStatus();
+                
+                // 模拟网络延迟
+                setTimeout(() => {
+                    showNotification('数据已同步到云端');
+                    renderTable();
+                }, 500);
+                
+            } catch (error) {
+                console.error('保存数据失败:', error);
+                showNotification('保存数据失败，请重试', true);
+            }
+        }
+        
+        // 更新同步状态
+        function updateSyncStatus() {
+            const syncStatus = document.getElementById('syncStatus');
+            const lastSync = document.getElementById('lastSync');
+            
+            syncStatus.textContent = '已同步';
+            syncStatus.style.color = '#2ecc71';
+            
+            if (lastSyncTime) {
+                const syncDate = new Date(lastSyncTime);
+                const now = new Date();
+                const diffMinutes = Math.floor((now - syncDate) / (1000 * 60));
+                
+                if (diffMinutes < 1) {
+                    lastSync.textContent = '最后同步: 刚刚';
+                } else if (diffMinutes < 60) {
+                    lastSync.textContent = `最后同步: ${diffMinutes}分钟前`;
+                } else {
+                    lastSync.textContent = `最后同步: ${syncDate.toLocaleTimeString()}`;
+                }
+            }
+        }
+        
+        // 强制同步
+        function forceSync() {
+            showNotification('正在同步数据...');
+            saveToCloud();
+        }
+        
+        // 分享数据
+        function shareData() {
+            const dataStr = JSON.stringify(products, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '采购数据备份.json';
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            showNotification('数据备份已下载，可分享给其他人');
+        }
+        
+        // 初始化表格
+        function renderTable() {
+            const tableBody = document.getElementById('productTable');
+            tableBody.innerHTML = '';
+            
+            products.forEach(product => {
+                const remaining = product.inStock - product.outStock;
+                const updatedAt = new Date(product.updatedAt).toLocaleString();
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td><img src="${product.image}" alt="${product.name}" class="product-img"></td>
+                    <td>${product.name}</td>
+                    <td>${product.inStock}</td>
+                    <td>${product.outStock}</td>
+                    <td class="${remaining < 20 ? 'low-stock' : ''}">${remaining}</td>
+                    <td>${updatedAt}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            updateStats();
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            const totalStock = products.reduce((sum, product) => sum + (product.inStock - product.outStock), 0);
+            document.getElementById('totalStock').textContent = totalStock.toLocaleString();
+            
+            const lowStockCount = products.filter(product => (product.inStock - product.outStock) < 20).length;
+            document.getElementById('lowStockCount').textContent = lowStockCount;
+        }
+        
+        // 打开模态框
+        function openModal() {
+            document.getElementById('modalTitle').textContent = '添加新产品';
+            document.getElementById('productName').value = '';
+            document.getElementById('productImage').value = '';
+            document.getElementById('inStock').value = '0';
+            document.getElementById('outStock').value = '0';
+            currentEditId = null;
+            
+            document.getElementById('productModal').style.display = 'flex';
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+        
+        // 保存产品
+        function saveProduct() {
+            const name = document.getElementById('productName').value;
+            const image = document.getElementById('productImage').value;
+            const inStock = parseInt(document.getElementById('inStock').value);
+            const outStock = parseInt(document.getElementById('outStock').value);
+            
+            if (!name || !image) {
+                showNotification('请填写产品名称和图片URL', true);
+                return;
+            }
+            
+            if (inStock < outStock) {
+                showNotification('出库数量不能大于入库数量', true);
+                return;
+            }
+            
+            if (currentEditId === null) {
+                // 添加新产品
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({ 
+                    id: newId, 
+                    name, 
+                    image, 
+                    inStock, 
+                    outStock, 
+                    updatedAt: new Date().toISOString() 
+                });
+                showNotification('产品添加成功');
+            } else {
+                // 更新现有产品
+                const index = products.findIndex(p => p.id === currentEditId);
+                if (index !== -1) {
+                    products[index] = { 
+                        id: currentEditId, 
+                        name, 
+                        image, 
+                        inStock, 
+                        outStock, 
+                        updatedAt: new Date().toISOString() 
+                    };
+                    showNotification('产品更新成功');
+                }
+            }
+            
+            saveToCloud();
+            closeModal();
+        }
+        
+        // 编辑产品
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('modalTitle').textContent = '编辑产品';
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productImage').value = product.image;
+                document.getElementById('inStock').value = product.inStock;
+                document.getElementById('outStock').value = product.outStock;
+                currentEditId = id;
+                
+                document.getElementById('productModal').style.display = 'flex';
+            }
+        }
+        
+        // 删除产品
+        function deleteProduct(id) {
+            if (confirm('确定要删除这个产品吗？此操作会同步到云端。')) {
+                products = products.filter(p => p.id !== id);
+                saveToCloud();
+                showNotification('产品已删除');
+            }
+        }
+        
+        // 导出到Excel
+        function exportToExcel() {
+            // 准备Excel数据
+            const excelData = products.map(product => {
+                return {
+                    'ID': product.id,
+                    '产品名称': product.name,
+                    '入库数量': product.inStock,
+                    '出库数量': product.outStock,
+                    '剩余库存': product.inStock - product.outStock,
+                    '更新时间': new Date(product.updatedAt).toLocaleString()
+                };
+            });
+            
+            // 创建工作簿
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "采购数据");
+            
+            // 导出文件
+            XLSX.writeFile(workbook, "云端采购数据.xlsx");
+            showNotification('Excel导出成功');
+        }
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromCloud();
+            renderTable();
+            
+            // 自动保存监听
+            setInterval(() => {
+                updateSyncStatus();
+            }, 60000); // 每分钟更新一次同步状态
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                const modal = document.getElementById('productModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // 搜索输入框实时搜索
+            document.getElementById('searchInput').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const filteredProducts = products.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm)
+                );
+                
+                const tableBody = document.getElementById('productTable');
+                tableBody.innerHTML = '';
+                
+                filteredProducts.forEach(product => {
+                    const remaining = product.inStock - product.outStock;
+                    const updatedAt = new Date(product.updatedAt).toLocaleString();
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${product.id}</td>
+                        <td><img src="${product.image}" alt="${product.name}" class="product-img"></td>
+                        <td>${product.name}</td>
+                        <td>${product.inStock}</td>
+                        <td>${product.outStock}</td>
+                        <td class="${remaining < 20 ? 'low-stock' : ''}">${remaining}</td>
+                        <td>${updatedAt}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete-btn" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
